@@ -74,7 +74,7 @@ local status = addStatus("STATUS: READY")
 
 local function report(message)
     status.Text = "TEST: " .. message
-    print("[ANTI-CHEAT TEST] " .. message)
+    print("[Test] " .. message)
 end
 
 local espEnabled = false
