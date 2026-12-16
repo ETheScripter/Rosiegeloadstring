@@ -1,220 +1,337 @@
+
 local Players = game:GetService("Players")
 local UIS = game:GetService("UserInputService")
 local RunService = game:GetService("RunService")
 local Workspace = game:GetService("Workspace")
-local player = Players.LocalPlayer
-local camera = Workspace.CurrentCamera
 
-local gui = Instance.new("ScreenGui")
-gui.Name = "AntiCheatTest"
-gui.ResetOnSpawn = false
-gui.Parent = player:WaitForChild("PlayerGui")
+local Player = Players.LocalPlayer
+local Camera = Workspace.CurrentCamera
 
-local frame = Instance.new("Frame")
-frame.Size = UDim2.fromOffset(310, 420)
-frame.Position = UDim2.new(0, 30, 0.3, 0)
-frame.BackgroundColor3 = Color3.fromRGB(20, 22, 29)
-frame.BorderSizePixel = 0
-frame.Parent = gui
+local Settings = {
+    NPCESP = false,
+    HeadTarget = false,
+    Crosshair = false,
+    FOV = true,
+    Names = false,
+    Boxes = false,
+    FOVRadius = 150,
+    Smoothness = 8
+}
 
-local corner = Instance.new("UICorner")
-corner.CornerRadius = UDim.new(0, 10)
-corner.Parent = frame
+local GUI = Instance.new("ScreenGui")
+GUI.Name = "ROSIEGE"
+GUI.ResetOnSpawn = false
+GUI.Parent = Player:WaitForChild("PlayerGui")
 
-local title = Instance.new("TextLabel")
-title.Size = UDim2.new(1, 0, 0, 42)
-title.BackgroundColor3 = Color3.fromRGB(35, 40, 52)
-title.Text = "ROSIEGE CHEAT PANEL MADE BY @WHISPERX.M3"
-title.TextColor3 = Color3.fromRGB(0, 220, 150)
-title.Font = Enum.Font.GothamBold
-title.TextSize = 15
-title.Parent = frame
+local Main = Instance.new("Frame")
+Main.Size = UDim2.fromOffset(330, 460)
+Main.Position = UDim2.new(0.5, -165, 0.5, -230)
+Main.BackgroundColor3 = Color3.fromRGB(17, 19, 25)
+Main.BorderSizePixel = 0
+Main.Parent = GUI
 
-local container = Instance.new("Frame")
-container.Position = UDim2.fromOffset(10, 52)
-container.Size = UDim2.new(1, -20, 1, -62)
-container.BackgroundTransparency = 1
-container.Parent = frame
+local Corner = Instance.new("UICorner")
+Corner.CornerRadius = UDim.new(0, 10)
+Corner.Parent = Main
 
-local layout = Instance.new("UIListLayout")
-layout.Padding = UDim.new(0, 6)
-layout.Parent = container
+local Header = Instance.new("TextLabel")
+Header.Size = UDim2.new(1, 0, 0, 50)
+Header.BackgroundColor3 = Color3.fromRGB(29, 33, 43)
+Header.Text = "R O S I E G E"
+Header.TextColor3 = Color3.fromRGB(0, 220, 150)
+Header.Font = Enum.Font.GothamBold
+Header.TextSize = 20
+Header.Parent = Main
 
-local function addButton(text, callback)
-    local button = Instance.new("TextButton")
-    button.Size = UDim2.new(1, 0, 0, 34)
-    button.BackgroundColor3 = Color3.fromRGB(42, 48, 61)
-    button.TextColor3 = Color3.new(1, 1, 1)
-    button.Text = text
-    button.Font = Enum.Font.Gotham
-    button.TextSize = 12
-    button.Parent = container
+local HeaderCorner = Instance.new("UICorner")
+HeaderCorner.CornerRadius = UDim.new(0, 10)
+HeaderCorner.Parent = Header
 
-    local c = Instance.new("UICorner")
-    c.CornerRadius = UDim.new(0, 6)
-    c.Parent = button
+local Scroll = Instance.new("ScrollingFrame")
+Scroll.Position = UDim2.fromOffset(10, 60)
+Scroll.Size = UDim2.new(1, -20, 1, -70)
+Scroll.BackgroundTransparency = 1
+Scroll.BorderSizePixel = 0
+Scroll.ScrollBarThickness = 3
+Scroll.CanvasSize = UDim2.new(0, 0, 0, 520)
+Scroll.Parent = Main
 
-    button.MouseButton1Click:Connect(callback)
-    return button
+local Layout = Instance.new("UIListLayout")
+Layout.Padding = UDim.new(0, 8)
+Layout.Parent = Scroll
+
+local function Button(text, callback)
+    local B = Instance.new("TextButton")
+    B.Size = UDim2.new(1, -5, 0, 38)
+    B.BackgroundColor3 = Color3.fromRGB(36, 42, 54)
+    B.TextColor3 = Color3.new(1, 1, 1)
+    B.Text = text
+    B.Font = Enum.Font.Gotham
+    B.TextSize = 13
+    B.AutoButtonColor = true
+    B.Parent = Scroll
+
+    local C = Instance.new("UICorner")
+    C.CornerRadius = UDim.new(0, 6)
+    C.Parent = B
+
+    B.MouseButton1Click:Connect(callback)
+
+    return B
 end
 
-local function addStatus(text)
-    local label = Instance.new("TextLabel")
-    label.Size = UDim2.new(1, 0, 0, 28)
-    label.BackgroundTransparency = 1
-    label.TextColor3 = Color3.fromRGB(0, 220, 150)
-    label.Text = text
-    label.Font = Enum.Font.Gotham
-    label.TextSize = 11
-    label.Parent = container
-    return label
+local function Slider(text, minimum, maximum, default, callback)
+    local Holder = Instance.new("Frame")
+    Holder.Size = UDim2.new(1, -5, 0, 55)
+    Holder.BackgroundColor3 = Color3.fromRGB(30, 35, 45)
+    Holder.Parent = Scroll
+
+    local Label = Instance.new("TextLabel")
+    Label.Size = UDim2.new(1, -10, 0, 25)
+    Label.Position = UDim2.fromOffset(5, 0)
+    Label.BackgroundTransparency = 1
+    Label.TextColor3 = Color3.new(1, 1, 1)
+    Label.Font = Enum.Font.Gotham
+    Label.TextSize = 12
+    Label.Text = text .. ": " .. default
+    Label.Parent = Holder
+
+    local Bar = Instance.new("TextButton")
+    Bar.Position = UDim2.fromOffset(8, 32)
+    Bar.Size = UDim2.new(1, -16, 0, 8)
+    Bar.BackgroundColor3 = Color3.fromRGB(65, 70, 85)
+    Bar.Text = ""
+    Bar.Parent = Holder
+
+    local Fill = Instance.new("Frame")
+    Fill.Size = UDim2.new((default-minimum)/(maximum-minimum), 0, 1, 0)
+    Fill.BackgroundColor3 = Color3.fromRGB(0, 220, 150)
+    Fill.Parent = Bar
+
+    local dragging = false
+
+    local function Update(x)
+        local percentage = math.clamp(
+            (x - Bar.AbsolutePosition.X) / Bar.AbsoluteSize.X, 0, 1
+        )
+
+        local value = math.floor(minimum + percentage * (maximum-minimum))
+        Fill.Size = UDim2.new(percentage, 0, 1, 0)
+        Label.Text = text .. ": " .. value
+        callback(value)
+    end
+
+    Bar.MouseButton1Down:Connect(function()
+        dragging = true
+        Update(UIS:GetMouseLocation().X)
+    end)
+
+    UIS.InputChanged:Connect(function(input)
+        if dragging and input.UserInputType == Enum.UserInputType.MouseMovement then
+            Update(input.Position.X)
+        end
+    end)
+
+    UIS.InputEnded:Connect(function(input)
+        if input.UserInputType == Enum.UserInputType.MouseButton1 then
+            dragging = false
+        end
+    end)
 end
 
-local status = addStatus("STATUS: READY")
-
-local function report(message)
-    status.Text = "TEST: " .. message
-    print("[Test] " .. message)
+local function Toggle(name, key, callback)
+    Button(name .. ": OFF", function()
+        Settings[key] = not Settings[key]
+        callback(Settings[key])
+    end).MouseButton1Click:Connect(function()
+        -- State is updated by the button callback.
+    end)
 end
 
-local espEnabled = false
-local namesEnabled = false
-local crosshairEnabled = false
-local fovEnabled = false
-local smooth = 0.15
+local FOV = Instance.new("Frame")
+FOV.Name = "FOVCircle"
+FOV.AnchorPoint = Vector2.new(0.5, 0.5)
+FOV.Position = UDim2.fromScale(0.5, 0.5)
+FOV.Size = UDim2.fromOffset(Settings.FOVRadius * 2, Settings.FOVRadius * 2)
+FOV.BackgroundTransparency = 1
+FOV.Visible = true
+FOV.Parent = GUI
 
-local highlights = {}
-local labels = {}
+local FOVCorner = Instance.new("UICorner")
+FOVCorner.CornerRadius = UDim.new(1, 0)
+FOVCorner.Parent = FOV
 
-local function clearESP()
-    for _, object in pairs(highlights) do
+local FOVStroke = Instance.new("UIStroke")
+FOVStroke.Color = Color3.fromRGB(0, 220, 150)
+FOVStroke.Thickness = 1.5
+FOVStroke.Parent = FOV
+
+local Crosshair = Instance.new("TextLabel")
+Crosshair.Size = UDim2.fromOffset(40, 40)
+Crosshair.AnchorPoint = Vector2.new(0.5, 0.5)
+Crosshair.Position = UDim2.fromScale(0.5, 0.5)
+Crosshair.BackgroundTransparency = 1
+Crosshair.Text = "+"
+Crosshair.TextColor3 = Color3.fromRGB(0, 255, 150)
+Crosshair.TextSize = 28
+Crosshair.Visible = false
+Crosshair.Parent = GUI
+
+local ESPObjects = {}
+
+local function ClearESP()
+    for _, object in pairs(ESPObjects) do
         object:Destroy()
     end
-    for _, object in pairs(labels) do
-        object:Destroy()
-    end
-    table.clear(highlights)
-    table.clear(labels)
+    table.clear(ESPObjects)
 end
 
-local function createESP()
-    clearESP()
+local function RefreshESP()
+    ClearESP()
 
-    for _, target in ipairs(Workspace:GetChildren()) do
-        if target:IsA("Model") and target:FindFirstChildOfClass("Humanoid")
-            and target ~= player.Character then
+    for _, model in ipairs(Workspace:GetDescendants()) do
+        if model:IsA("Model")
+        and model:FindFirstChildOfClass("Humanoid")
+        and model:FindFirstChild("Head")
+        and not Players:GetPlayerFromCharacter(model) then
 
             local highlight = Instance.new("Highlight")
-            highlight.FillTransparency = 0.75
-            highlight.OutlineColor = Color3.fromRGB(0, 255, 150)
-            highlight.Adornee = target
-            highlight.Parent = gui
-            table.insert(highlights, highlight)
+            highlight.Adornee = model
+            highlight.FillColor = Color3.fromRGB(0, 220, 150)
+            highlight.OutlineColor = Color3.fromRGB(255, 255, 255)
+            highlight.FillTransparency = 0.8
+            highlight.Parent = GUI
+
+            table.insert(ESPObjects, highlight)
+
+            if Settings.Names then
+                local billboard = Instance.new("BillboardGui")
+                billboard.Adornee = model.Head
+                billboard.Size = UDim2.fromOffset(150, 30)
+                billboard.StudsOffset = Vector3.new(0, 2.5, 0)
+                billboard.AlwaysOnTop = true
+                billboard.Parent = GUI
+
+                local label = Instance.new("TextLabel")
+                label.Size = UDim2.fromScale(1, 1)
+                label.BackgroundTransparency = 1
+                label.Text = model.Name
+                label.TextColor3 = Color3.fromRGB(0, 255, 150)
+                label.TextStrokeTransparency = 0
+                label.Parent = billboard
+
+                table.insert(ESPObjects, billboard)
+            end
         end
     end
 end
 
-local crosshair = Instance.new("TextLabel")
-crosshair.Size = UDim2.fromOffset(40, 40)
-crosshair.Position = UDim2.new(0.5, -20, 0.5, -20)
-crosshair.BackgroundTransparency = 1
-crosshair.Text = "+"
-crosshair.TextColor3 = Color3.fromRGB(0, 255, 150)
-crosshair.TextSize = 28
-crosshair.Visible = false
-crosshair.Parent = gui
+local function GetClosestNPC()
+    local closest = nil
+    local shortest = Settings.FOVRadius
 
-local fovCircle = Instance.new("Frame")
-fovCircle.AnchorPoint = Vector2.new(0.5, 0.5)
-fovCircle.Position = UDim2.fromScale(0.5, 0.5)
-fovCircle.Size = UDim2.fromOffset(200, 200)
-fovCircle.BackgroundTransparency = 1
-fovCircle.Visible = false
-fovCircle.Parent = gui
+    for _, model in ipairs(Workspace:GetDescendants()) do
+        if model:IsA("Model")
+        and not Players:GetPlayerFromCharacter(model)
+        and model:FindFirstChildOfClass("Humanoid")
+        and model:FindFirstChild("Head") then
 
-local circle = Instance.new("UICorner")
-circle.CornerRadius = UDim.new(1, 0)
-circle.Parent = fovCircle
+            local humanoid = model:FindFirstChildOfClass("Humanoid")
 
-local stroke = Instance.new("UIStroke")
-stroke.Color = Color3.fromRGB(0, 255, 150)
-stroke.Thickness = 1.5
-stroke.Parent = fovCircle
+            if humanoid.Health > 0 then
+                local position, visible = Camera:WorldToViewportPoint(model.Head.Position)
 
-addButton("Toggle NPC ESP", function()
-    espEnabled = not espEnabled
-    if espEnabled then
-        createESP()
+                if visible then
+                    local distance = (
+                        Vector2.new(position.X, position.Y)
+                        - Camera.ViewportSize / 2
+                    ).Magnitude
+
+                    if distance < shortest then
+                        shortest = distance
+                        closest = model.Head
+                    end
+                end
+            end
+        end
+    end
+
+    return closest
+end
+
+Button("NPC ESP", function()
+    Settings.NPCESP = not Settings.NPCESP
+    if Settings.NPCESP then
+        RefreshESP()
     else
-        clearESP()
+        ClearESP()
     end
-    report("NPC ESP " .. tostring(espEnabled))
 end)
 
-addButton("Toggle Name Tags", function()
-    namesEnabled = not namesEnabled
-    report("Name tag test " .. tostring(namesEnabled))
-end)
-
-addButton("Toggle FOV Circle", function()
-    fovEnabled = not fovEnabled
-    fovCircle.Visible = fovEnabled
-    report("FOV circle " .. tostring(fovEnabled))
-end)
-
-addButton("Toggle Custom Crosshair", function()
-    crosshairEnabled = not crosshairEnabled
-    crosshair.Visible = crosshairEnabled
-    report("Crosshair " .. tostring(crosshairEnabled))
-end)
-
-addButton("Simulate Speed Violation", function()
-    report("Speed test requested - server validation required")
-end)
-
-addButton("Simulate Fly Violation", function()
-    report("Fly test requested - server validation required")
-end)
-
-addButton("Simulate Teleport Violation", function()
-    report("Teleport test requested - server validation required")
-end)
-
-addButton("Test RemoteEvent Validation", function()
-    report("Remote validation test requested")
-end)
-
-addButton("Refresh NPC ESP", function()
-    if espEnabled then
-        createESP()
+Button("NPC Name Tags", function()
+    Settings.Names = not Settings.Names
+    if Settings.NPCESP then
+        RefreshESP()
     end
-    report("ESP refreshed")
 end)
 
-addButton("Close Panel", function()
-    gui.Enabled = false
+Button("NPC Head Target Preview", function()
+    Settings.HeadTarget = not Settings.HeadTarget
+end)
+
+Button("FOV Circle", function()
+    Settings.FOV = not Settings.FOV
+    FOV.Visible = Settings.FOV
+end)
+
+Button("Custom Crosshair", function()
+    Settings.Crosshair = not Settings.Crosshair
+    Crosshair.Visible = Settings.Crosshair
+end)
+
+Slider("FOV Radius", 50, 400, 150, function(value)
+    Settings.FOVRadius = value
+    FOV.Size = UDim2.fromOffset(value * 2, value * 2)
+end)
+
+Slider("Aim Smoothing", 1, 20, 8, function(value)
+    Settings.Smoothness = value
+end)
+
+RunService.RenderStepped:Connect(function()
+    if Settings.NPCESP then
+        -- Refreshing is handled by the ESP button.
+    end
+
+    if Settings.HeadTarget then
+        local target = GetClosestNPC()
+        if target then
+            local position = Camera:WorldToViewportPoint(target.Position)
+            Crosshair.Position = UDim2.fromOffset(position.X, position.Y)
+        end
+    end
 end)
 
 local dragging = false
 local dragStart
-local startPosition
+local startPos
 
-title.InputBegan:Connect(function(input)
+Header.InputBegan:Connect(function(input)
     if input.UserInputType == Enum.UserInputType.MouseButton1 then
         dragging = true
         dragStart = input.Position
-        startPosition = frame.Position
+        startPos = Main.Position
     end
 end)
 
 UIS.InputChanged:Connect(function(input)
     if dragging and input.UserInputType == Enum.UserInputType.MouseMovement then
         local delta = input.Position - dragStart
-        frame.Position = UDim2.new(
-            startPosition.X.Scale,
-            startPosition.X.Offset + delta.X,
-            startPosition.Y.Scale,
-            startPosition.Y.Offset + delta.Y
+        Main.Position = UDim2.new(
+            startPos.X.Scale,
+            startPos.X.Offset + delta.X,
+            startPos.Y.Scale,
+            startPos.Y.Offset + delta.Y
         )
     end
 end)
@@ -227,25 +344,6 @@ end)
 
 UIS.InputBegan:Connect(function(input, processed)
     if not processed and input.KeyCode == Enum.KeyCode.RightShift then
-        gui.Enabled = not gui.Enabled
+        Main.Visible = not Main.Visible
     end
 end)
-
-RunService.RenderStepped:Connect(function()
-    if not espEnabled then return end
-
-    for _, target in ipairs(Workspace:GetChildren()) do
-        if target:IsA("Model") and target:FindFirstChildOfClass("Humanoid") then
-            local head = target:FindFirstChild("Head")
-            if head then
-                -- NPC head-target visibility check
-                local _, visible = camera:WorldToViewportPoint(head.Position)
-                if visible then
-                    -- Target is visible on screen
-                end
-            end
-        end
-    end
-end)
-
-report("READY - RIGHT SHIFT TO TOGGLE")
